@@ -1,27 +1,32 @@
-# Takes over new versions once a day. GitHub stops this in a repository where nothing happens for
-# 60 days: then start it by hand after a release. An installed Khana updates itself either way.
+# Takes over new versions every hour. GitHub stops this in a repository where nothing happens for
+# 60 days: then switch it on again under Actions.
 name: Update
 
 on:
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency: update
+
 jobs:
-  khana:
+  casks:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: ./update.sh
-      - run: |
-          git diff --quiet && exit 0
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "khana $(sed -n 's/^  version "\(.*\)"/\1/p' Casks/khana.rb)"
+          for app in khana homa; do
+            ./update.sh "$app" || { failed=1; continue; }
+            git diff --quiet || git commit -qam "$app $(sed -n 's/^  version "\(.*\)"/\1/p' "Casks/$app.rb")"
+          done
           git push
+          # One app that is not ready does not hold up the other, but it is not kept quiet either.
+          [ -z "${failed:-}" ]
