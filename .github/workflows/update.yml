@@ -1,0 +1,27 @@
+# Takes over new versions once a day. GitHub stops this in a repository where nothing happens for
+# 60 days: then start it by hand after a release. An installed Khana updates itself either way.
+name: Update
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  khana:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./update.sh
+      - run: |
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "khana $(sed -n 's/^  version "\(.*\)"/\1/p' Casks/khana.rb)"
+          git push
