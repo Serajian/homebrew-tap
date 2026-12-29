@@ -1,8 +1,11 @@
 cask "kandoo" do
-  version "1.0.6"
-  sha256 "f0fef8d85a1829e8394382f989ec670ca21f75283a1ea0c44e7d3fa1514168d4"
+  arch arm: "Apple", intel: "Intel"
 
-  url "https://github.com/Serajian/homebrew-tap/releases/download/kandoo-v#{version}/Kandoo.dmg"
+  version "1.0.7"
+  sha256 arm:   "16f2b680c7fd5701027f7118304910d18df53c1e46fb3e5f70020151ab320bab",
+         intel: "f14fc3dc3443209a36c681b69080829e711b3ae05224eef4725ef5a39e96bbdb"
+
+  url "https://github.com/Serajian/homebrew-tap/releases/download/kandoo-v#{version}/Kandoo-#{arch}.dmg"
   name "Kandoo"
   desc "Mailboxes for the coding agents of your project folders"
   homepage "https://github.com/Serajian/homebrew-tap"
