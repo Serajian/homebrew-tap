@@ -24,7 +24,7 @@ jobs:
     # after 15 minutes of waiting. This one starts at once and builds for Apple silicon too.
     runs-on: macos-26-intel
     timeout-minutes: 30
-    environment: kandoo # holds SIGNING_KEY and asks before each build
+    environment: kandoo # holds SIGNING_KEY and gives it to main only
     permissions:
       contents: write
     env:
