@@ -1,9 +1,9 @@
 cask "khana" do
   arch arm: "aarch64", intel: "x86_64"
 
-  version "0.3.4"
-  sha256 arm:   "c3e89960961ffc88869d4d09f206db8401aa631c2c174e86ea13d2b3eab3d4a3",
-         intel: "6af7ba91ab3a245a4b3eb34ea35c609f944c177e1e587ac5c05eebdd6b73ab81"
+  version "0.3.5"
+  sha256 arm:   "34d480124f6d590f139b06cb8ebe3cfba000352d176db61a87849eba82561baf",
+         intel: "c7a55c77ca55f3e5056ca767e85eca60f96326a0999d9540a8fa926103cdc2df"
 
   url "https://github.com/Serajian/khana/releases/download/v#{version}/Khana-#{version}-macos-#{arch}.dmg"
   name "Khana"
