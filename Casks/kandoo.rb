@@ -1,6 +1,6 @@
 cask "kandoo" do
-  version "1.0.16"
-  sha256 "6648bfa647397ea5c9326660537ee55ad7f730ed0663362f8fe1b048e95231ac"
+  version "1.0.17"
+  sha256 "269c5354480decfa5ffc3c53ebd3c56133fcd0cd84d19d7431f53848aa0928bd"
 
   url "https://github.com/Serajian/homebrew-tap/releases/download/kandoo-v#{version}/Kandoo-Apple.dmg"
   name "Kandoo"
