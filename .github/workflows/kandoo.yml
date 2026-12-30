@@ -1,0 +1,59 @@
+# Builds and signs the package of Kandoo and leaves it in a draft release.
+# packaging/build-github.sh in Serajian/kandoo starts it, release.sh there publishes the draft.
+# The key that updates are signed with never comes here.
+name: Kandoo
+run-name: Kandoo ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Like 1.2.0
+        required: true
+      commit:
+        description: The commit of Serajian/kandoo to build
+        required: true
+
+permissions: {}
+
+concurrency: kandoo
+
+jobs:
+  package:
+    # xcode-27 is the newer one, but a build waited 15 minutes there and got no Mac.
+    runs-on: macos-26
+    timeout-minutes: 30
+    environment: kandoo # holds SIGNING_KEY and asks before each build
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Serajian/kandoo
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Put the key in a file
+        env:
+          KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          [ -n "$KEY" ] || { echo "the environment kandoo has no SIGNING_KEY" >&2; exit 1; }
+          umask 077
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/signing.key"
+      - run: KANDOO_SIGNING_KEY="$RUNNER_TEMP/signing.key" packaging/build.sh "$VERSION"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/signing.key"
+      - name: Leave it in the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag=kandoo-v$VERSION
+          gh release view "$tag" >/dev/null 2>&1 || { gh release create "$tag" --draft --title "کندو $VERSION" --notes-file packaging/INSTALL.md; sleep 5; }
+          [ "$(gh release view "$tag" --json isDraft -q .isDraft)" = true ] || { echo "version $VERSION is out already" >&2; exit 1; }
+          gh release upload "$tag" --clobber dist/Kandoo-Apple.dmg dist/Kandoo-Apple.zip
