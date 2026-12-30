@@ -20,8 +20,9 @@ concurrency: kandoo
 
 jobs:
   package:
-    # xcode-27 is the newer one, but a build waited 15 minutes there and got no Mac.
-    runs-on: macos-26
+    # The Macs with Apple silicon, macos-26 and xcode-27, were so busy that builds failed
+    # after 15 minutes of waiting. This one starts at once and builds for Apple silicon too.
+    runs-on: macos-26-intel
     timeout-minutes: 30
     environment: kandoo # holds SIGNING_KEY and asks before each build
     permissions:
@@ -46,6 +47,11 @@ jobs:
           umask 077
           printf '%s\n' "$KEY" > "$RUNNER_TEMP/signing.key"
       - run: KANDOO_SIGNING_KEY="$RUNNER_TEMP/signing.key" packaging/build.sh "$VERSION"
+      - name: Check the certificate # any other makes macOS ask everybody again for what they allowed
+        run: |
+          leaf=$(/usr/bin/openssl x509 -in packaging/signing.pem -noout -fingerprint -sha1 | sed 's/.*=//; s/://g')
+          codesign --verify --deep --strict -R="identifier \"com.serajian.kandoo\" and certificate leaf = H\"$leaf\"" dist/Apple/Kandoo.app
+          lipo dist/Apple/Kandoo.app/Contents/MacOS/Kandoo -verify_arch arm64
       - if: always()
         run: rm -f "$RUNNER_TEMP/signing.key"
       - name: Leave it in the draft
